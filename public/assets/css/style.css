@@ -1527,13 +1527,17 @@ section .container {
     display: none;
     position: fixed;
     top: 15px;
-    left: 15px;
+    right: 15px;
     z-index: 1100;
+    width: 44px;
+    height: 44px;
+    align-items: center;
+    justify-content: center;
     background: rgba(0, 0, 0, 0.8);
     border: 1px solid rgba(33, 222, 207, 0.3);
     color: #21decf;
     font-size: 22px;
-    padding: 8px 14px;
+    padding: 0;
     border-radius: 10px;
     cursor: pointer;
     transition: all 0.3s ease;
@@ -1563,35 +1567,11 @@ section .container {
     opacity: 1;
 }
 
-/* ============================
-   RESPONSIVE
-   ============================ */
-@media (max-width: 992px) {
-    .sidebar {
-        transform: translateX(-100%);
-        width: 280px;
-    }
-
-    .sidebar.open {
-        transform: translateX(0);
-    }
-
-    .sidebar-toggle {
-        display: block;
-    }
-
-    .main-content {
-        margin-left: 0 !important;
-        padding-top: 70px;
-    }
-}
-
-
-
 /* ============================ CONTENIDO PRINCIPAL ============================ */
 .main-content {
     margin-left: 260px;
     flex: 1;
+    min-width: 0;
     padding: 20px 25px;
     background: rgba(4, 4, 4, 0.92);
     min-height: 100vh;
@@ -1969,16 +1949,6 @@ section .container {
 }
 
 /* ============================ RESPONSIVE ============================ */
-.sidebar-toggle {
-    display: none;
-    background: transparent;
-    border: none;
-    color: #fff;
-    font-size: 24px;
-    padding: 0 10px;
-    cursor: pointer;
-}
-
 @media (max-width: 992px) {
     .sidebar {
         transform: translateX(-100%);
@@ -1991,10 +1961,11 @@ section .container {
 
     .main-content {
         margin-left: 0;
+        padding: 70px 15px 20px;
     }
 
     .sidebar-toggle {
-        display: block;
+        display: inline-flex;
     }
 
     .dashboard-header .header-left h1 {

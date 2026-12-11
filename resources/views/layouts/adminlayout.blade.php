@@ -37,8 +37,8 @@
         {{-- <button class="sidebar-toggle" id="sidebarToggle" aria-label="Abrir menú">
             <i class="fas fa-bars"></i>
         </button> --}}
-        <button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()">
-            <i class="fas fa-bars"></i>
+        <button class="sidebar-toggle" id="sidebarToggle" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Abrir menú">
+            <i class="fas fa-bars" aria-hidden="true"></i>
         </button>
 
         <div class="sidebar-overlay" id="sidebarOverlay"></div>
@@ -278,18 +278,44 @@
         });
     </script> --}}
     <script>
-        function toggleSidebar() {
+        (function () {
             const sidebar = document.getElementById('sidebar');
             const overlay = document.getElementById('sidebarOverlay');
-            sidebar.classList.toggle('open');
-            overlay.classList.toggle('active');
-        }
+            const toggle = document.getElementById('sidebarToggle');
+            if (!sidebar || !overlay || !toggle) return;
 
-        // Cerrar con overlay
-        document.getElementById('sidebarOverlay').addEventListener('click', function () {
-            document.getElementById('sidebar').classList.remove('open');
-            this.classList.remove('active');
-        });
+            function setSidebar(open) {
+                sidebar.classList.toggle('open', open);
+                overlay.classList.toggle('active', open);
+                toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+                toggle.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+
+                const icon = toggle.querySelector('i');
+                if (icon) {
+                    icon.classList.toggle('fa-bars', !open);
+                    icon.classList.toggle('fa-xmark', open);
+                }
+            }
+
+            toggle.addEventListener('click', function () {
+                setSidebar(!sidebar.classList.contains('open'));
+            });
+
+            overlay.addEventListener('click', function () {
+                setSidebar(false);
+            });
+
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape' && sidebar.classList.contains('open')) {
+                    setSidebar(false);
+                    toggle.focus();
+                }
+            });
+
+            window.addEventListener('resize', function () {
+                if (window.innerWidth > 992) setSidebar(false);
+            });
+        })();
     </script>
 
     {{-- Scripts propios de cada vista --}}
