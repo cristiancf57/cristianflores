@@ -2,195 +2,187 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\Habilidad;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
+
 class HabilidadController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Display a listing of the authenticated user's skills.
      */
     public function index()
     {
-        try {
-            $habilidades = Habilidad::all();
+        $habilidades = Habilidad::where('usuario_id', Auth::id())
+            ->orderByDesc('id')
+            ->get();
 
-            // Verificar si hay resultados
-            if ($habilidades->isEmpty()) {
-                return response()->json([
-                    'message' => 'No se encontraron habilidades registradas',
-                    'status'  => 404,
-                    'data'    => []
-                ], 404);
-            }
-
-            // Respuesta exitosa
-            return response()->view('habilidades.index', compact('habilidades'));
-
-        } catch (Exception $e) {
-            // Error general: captura cualquier otra excepción
-            return response()->json([
-                'message' => 'Error interno del servidor',
-                'status'  => 500,
-                'error'   => config('app.debug') ? $e->getMessage() : 'Ocurrió un error inesperado'
-            ], 500);
-        }
+        return view('habilidades.index', compact('habilidades'));
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Show the form for creating a new skill.
      */
     public function create()
     {
-        return response()->view('habilidades.create');
+        return view('habilidades.create');
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Store a newly created skill.
      */
     public function store(Request $request)
     {
-        $validator = validator($request->all(),[
-            'habilidad' => 'required',
+        $datos = $request->validate([
+            'habilidad' => 'required|string|max:255',
+            'porcentaje' => 'required|integer|min:0|max:100',
+        ], [
+            'habilidad.required' => 'El nombre de la habilidad es obligatorio.',
+            'porcentaje.required' => 'El porcentaje es obligatorio.',
+            'porcentaje.integer' => 'El porcentaje debe ser un número entero.',
+            'porcentaje.min' => 'El porcentaje no puede ser menor que 0.',
+            'porcentaje.max' => 'El porcentaje no puede ser mayor que 100.',
         ]);
 
-        if ($validator->fails()){
-            $data = [
-                'message'=> 'error en la validacion de los datos',
-                'error'=> $validator->errors(),
-                'status'=> 400
-            ];
-            return response()->json($data, 400);
-        }
-
         try {
-            // Crear el nuevo habildad
-            $titulo = Habilidad::create([
-                'lenguaje' => $request->habilidad,
-                'porcentaje' => $request->porcentaje,
-                'usuario_id'  => Auth::id(),
+            Habilidad::create([
+                'lenguaje' => $datos['habilidad'],
+                'porcentaje' => $datos['porcentaje'],
+                'usuario_id' => Auth::id(),
             ]);
 
-            // Redirigir correctamente
-            return redirect()->route('admin.dashboard')
-                            ->with('success', 'Habilidad creado correctamente.');
-
+            return redirect()->route('habilidades.index')
+                ->with('success', 'Habilidad creada correctamente.');
         } catch (\Exception $e) {
-            // Manejo de errores
-            return back()->with('error', 'Error al crear el habilidad: ' . $e->getMessage())
-                        ->withInput();
-        }
-    }
+            Log::error('Error al crear habilidad: '.$e->getMessage());
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        $habilidad = Habilidad::find($id);
-        if (!$habilidad) {
-            $data = [
-                'message'=> 'Habilidad no encontrada',
-                'status'=> 404
-            ];
-            return response()->json($data, 404);
-        }
-        return response()->json($habilidad, 200);
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        try {
-            $habilidad = Habilidad::where('usuario_id', Auth::id())->findOrFail($id);
-            return view('habilidades.edit', compact('habilidad'));
-        } catch (\Exception $e) {
-            return redirect()->route('admin.dashboard')->with('error', 'Habilidad no encontrada o no tienes permiso para editarlo.');
-        }
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        try {
-            $request->validate([
-                'habilidad'      => 'required',
-                'porcentaje'      => 'required',
-            ]);
-
-            $habilidad = Habilidad::where('usuario_id', Auth::id())->findOrFail($id);
-
-            $habilidad->update([
-                'lenguaje' => $request->habilidad,
-                'porcentaje'=> $request->porcentaje,
-                'usuario_id'  => Auth::id(),
-            ]);
-
-            return redirect()->route('admin.dashboard')
-                ->with('success', 'Habilidad actualizada correctamente.');
-
-        } catch (\Exception $e) {
-            Log::error('Error al actualizar habilidad: ' . $e->getMessage());
-            return redirect()->back()
-                ->with('error', 'Error al actualizar la habilidad: ' . $e->getMessage())
+            return back()
+                ->with('error', 'No se pudo crear la habilidad. Inténtalo nuevamente.')
                 ->withInput();
         }
     }
 
     /**
-     * Update partially the specified resource in storage.
+     * Display the specified skill.
      */
-    public function updatePartial(Request $request, string $id) {
-        $habilidad = Habilidad::find($id);
-        if (!$habilidad) {
-            $data = [
-                'message'=> 'Habilidad no encontrada',
-                'status'=> 404
-            ];
-            return response()->json($data, 404);
+    public function show(string $id)
+    {
+        $habilidad = Habilidad::where('usuario_id', Auth::id())->find($id);
+
+        if (! $habilidad) {
+            return response()->json([
+                'message' => 'Habilidad no encontrada',
+                'status' => 404,
+            ], 404);
         }
 
-        if ($request->has('lenguaje')){
-            $habilidad->lenguaje = $request->lenguaje;
-        }
-
-        if ($request->has('porcentaje')){
-            $habilidad->porcentaje = $request->porcentaje;
-        }
-
-        if ($request->has('usuario_id')){
-            $habilidad->usuario_id = $request->usuario_id;
-        }
-
-        $habilidad->save();
-
-        $data = [
-            'message'=> 'Habilidad actualizada parcialmente',
-            'habilidad' => $habilidad,
-            'status'=> 200
-        ];
-        return response()->json($data, 200);
+        return response()->json($habilidad, 200);
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Show the form for editing the specified skill.
+     */
+    public function edit(string $id)
+    {
+        try {
+            $habilidad = Habilidad::where('usuario_id', Auth::id())->findOrFail($id);
+
+            return view('habilidades.edit', compact('habilidad'));
+        } catch (ModelNotFoundException $e) {
+            return redirect()->route('habilidades.index')
+                ->with('error', 'Habilidad no encontrada o no tienes permiso para editarla.');
+        }
+    }
+
+    /**
+     * Update the specified skill.
+     */
+    public function update(Request $request, string $id)
+    {
+        $datos = $request->validate([
+            'habilidad' => 'required|string|max:255',
+            'porcentaje' => 'required|integer|min:0|max:100',
+        ], [
+            'habilidad.required' => 'El nombre de la habilidad es obligatorio.',
+            'porcentaje.required' => 'El porcentaje es obligatorio.',
+            'porcentaje.integer' => 'El porcentaje debe ser un número entero.',
+            'porcentaje.min' => 'El porcentaje no puede ser menor que 0.',
+            'porcentaje.max' => 'El porcentaje no puede ser mayor que 100.',
+        ]);
+
+        try {
+            $habilidad = Habilidad::where('usuario_id', Auth::id())->findOrFail($id);
+
+            $habilidad->update([
+                'lenguaje' => $datos['habilidad'],
+                'porcentaje' => $datos['porcentaje'],
+            ]);
+
+            return redirect()->route('habilidades.index')
+                ->with('success', 'Habilidad actualizada correctamente.');
+        } catch (ModelNotFoundException $e) {
+            return redirect()->route('habilidades.index')
+                ->with('error', 'Habilidad no encontrada o no tienes permiso para editarla.');
+        } catch (\Exception $e) {
+            Log::error('Error al actualizar habilidad: '.$e->getMessage());
+
+            return back()
+                ->with('error', 'No se pudo actualizar la habilidad. Inténtalo nuevamente.')
+                ->withInput();
+        }
+    }
+
+    /**
+     * Update partially the specified skill (API/JSON).
+     */
+    public function updatePartial(Request $request, string $id)
+    {
+        $habilidad = Habilidad::where('usuario_id', Auth::id())->find($id);
+
+        if (! $habilidad) {
+            return response()->json([
+                'message' => 'Habilidad no encontrada',
+                'status' => 404,
+            ], 404);
+        }
+
+        $request->validate([
+            'lenguaje' => 'sometimes|required|string|max:255',
+            'porcentaje' => 'sometimes|required|integer|min:0|max:100',
+        ]);
+
+        $habilidad->fill($request->only(['lenguaje', 'porcentaje']));
+        $habilidad->save();
+
+        return response()->json([
+            'message' => 'Habilidad actualizada parcialmente',
+            'habilidad' => $habilidad,
+            'status' => 200,
+        ], 200);
+    }
+
+    /**
+     * Remove the specified skill.
      */
     public function destroy(string $id)
     {
         try {
-            $habilidad = Habilidad::where('id', $id)->where('usuario_id', Auth::id())->firstOrFail();
+            $habilidad = Habilidad::where('usuario_id', Auth::id())->findOrFail($id);
 
             $habilidad->delete();
 
-            return redirect()->route('admin.dashboard')->with('success', 'Habilidad eliminada correctamente.');
-
+            return redirect()->route('habilidades.index')
+                ->with('success', 'Habilidad eliminada correctamente.');
+        } catch (ModelNotFoundException $e) {
+            return redirect()->route('habilidades.index')
+                ->with('error', 'Habilidad no encontrada o no tienes permiso para eliminarla.');
         } catch (\Exception $e) {
-            return redirect()->route('admin.dashboard')->with('error', 'No se pudo eliminar la habilidad.');
+            Log::error('Error al eliminar habilidad: '.$e->getMessage());
+
+            return redirect()->route('habilidades.index')
+                ->with('error', 'No se pudo eliminar la habilidad.');
         }
     }
 }

@@ -2,9 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\Rol;
-use Nette\Schema\ValidationException;
+use Illuminate\Http\Request;
 
 class RolController extends Controller
 {
@@ -14,13 +13,15 @@ class RolController extends Controller
     public function index()
     {
         $roles = Rol::all();
-        if ($roles->isEmpty()){
+        if ($roles->isEmpty()) {
             $data = [
-                'message'=> 'Nose encontro el registro',
-                'status'=> 200
+                'message' => 'Nose encontro el registro',
+                'status' => 200,
             ];
-            return response()->json($data,200);
+
+            return response()->json($data, 200);
         }
+
         return response()->json($roles);
     }
 
@@ -37,31 +38,33 @@ class RolController extends Controller
      */
     public function store(Request $request)
     {
-        $validator = validator($request->all(),[
+        $validator = validator($request->all(), [
             'abreviatura' => 'required',
             'cargo' => 'required',
         ]);
 
-        if ($validator->fails()){
+        if ($validator->fails()) {
             $data = [
-                'mesaje'=> 'error en la validacion de los datos',
-                'error'=> $validator->errors(),
-                'status'=> 400
+                'mesaje' => 'error en la validacion de los datos',
+                'error' => $validator->errors(),
+                'status' => 400,
             ];
+
             return response()->json($data, 400);
         }
 
         $actividad = Rol::create([
             'abreviatura' => $request->abreviatura,
             'cargo' => $request->cargo,
-            'estado' => $request->estado ?? 'activo'
+            'estado' => $request->estado ?? 'activo',
         ]);
-        
-        if (!$actividad){
+
+        if (! $actividad) {
             $data = [
                 'message' => 'Error al crear los registros',
-                'status' =>500
+                'status' => 500,
             ];
+
             return response()->json($data, 500);
         }
 
@@ -74,13 +77,15 @@ class RolController extends Controller
     public function show(string $id)
     {
         $roles = Rol::find($id);
-        if (!$roles) {
+        if (! $roles) {
             $data = [
                 'message' => 'rol no encontrado',
-                'status' => 404
+                'status' => 404,
             ];
+
             return response()->json($data, 404);
         }
+
         return response()->json($roles);
     }
 
@@ -90,13 +95,15 @@ class RolController extends Controller
     public function edit(string $id)
     {
         $roles = Rol::find($id);
-        if (!$roles) {
+        if (! $roles) {
             $data = [
                 'message' => 'rol no encontrado',
-                'status' => 404
+                'status' => 404,
             ];
+
             return response()->json($data, 404);
         }
+
         return response()->json($roles);
     }
 
@@ -106,11 +113,12 @@ class RolController extends Controller
     public function update(Request $request, string $id)
     {
         $roles = Rol::find($id);
-        if (!$roles) {
+        if (! $roles) {
             $data = [
                 'message' => 'rol no encontrado',
-                'status' => 404
+                'status' => 404,
             ];
+
             return response()->json($data, 404);
         }
         $roles->abreviatura = $request->abreviatura;
@@ -119,45 +127,49 @@ class RolController extends Controller
         $roles->save();
 
         $data = [
-            'message'=> 'rol actualizado',
+            'message' => 'rol actualizado',
             'rol' => $roles,
-            'status' =>200
+            'status' => 200,
         ];
+
         return response()->json($data, 200);
     }
 
     /**
      * Update partially the specified resource in storage.
-    */
-    public function updatePartial(Request $request, string $id) {
+     */
+    public function updatePartial(Request $request, string $id)
+    {
         $roles = Rol::find($id);
-        if (!$roles) {
+        if (! $roles) {
             $data = [
                 'message' => 'rol no encontrado',
-                'status' => 404
+                'status' => 404,
             ];
-            return response()->json($data,404);
+
+            return response()->json($data, 404);
         }
-        
-        if ($request->has('abreviatura')){
+
+        if ($request->has('abreviatura')) {
             $roles->abreviatura = $request->abreviatura;
         }
 
-        if ($request->has('cargo')){
+        if ($request->has('cargo')) {
             $roles->cargo = $request->cargo;
         }
 
-        if ($request->has('estado')){
+        if ($request->has('estado')) {
             $roles->estado = $request->estado;
         }
 
         $roles->save();
 
         $data = [
-            'message'=> 'rol actualizado',
+            'message' => 'rol actualizado',
             'rol' => $roles,
-            'status' =>200
+            'status' => 200,
         ];
+
         return response()->json($data, 200);
     }
 
@@ -167,11 +179,12 @@ class RolController extends Controller
     public function destroy(string $id)
     {
         $roles = Rol::find($id);
-        if (!$roles) {
+        if (! $roles) {
             $data = [
                 'message' => 'rol no encontrado',
-                'status' => 404
+                'status' => 404,
             ];
+
             return response()->json($data, 404);
         }
 
@@ -179,8 +192,9 @@ class RolController extends Controller
 
         $data = [
             'message' => 'rol eliminado',
-            'status' => 200
+            'status' => 200,
         ];
+
         return response()->json($data, 200);
     }
 }

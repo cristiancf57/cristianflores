@@ -23,7 +23,7 @@ class TituloFactory extends Factory
             'estado' => fake()->randomElement(['actual', 'pasado']),
             'nivel' => fake()->word(),
             'institucion' => fake()->company(),
-            'usuario_id' => 1, 
+            'usuario_id' => 1,
         ];
     }
 }

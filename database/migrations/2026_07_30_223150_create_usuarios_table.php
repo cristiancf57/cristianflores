@@ -19,14 +19,14 @@ return new class extends Migration
             $table->string('username', 50)->unique();
             $table->string('password', 255);
             $table->date('fecha_nacimiento')->nullable();
-            $table->string('telefono',20)->nullable();
-            $table->string('telefono2',20)->nullable();
+            $table->string('telefono', 20)->nullable();
+            $table->string('telefono2', 20)->nullable();
             $table->string('direccion', 255)->nullable();
             $table->string('perfil', 255)->nullable()->default('default.jpg');
             $table->string('portada', 255)->nullable()->default('default.jpg');
             $table->text('presentacion')->nullable();
             $table->text('descripcion')->nullable();
-            $table->foreignId('rol_id')->constrained('roles')->onDelete('cascade');  
+            $table->foreignId('rol_id')->constrained('roles')->onDelete('cascade');
             $table->timestamps();
         });
     }

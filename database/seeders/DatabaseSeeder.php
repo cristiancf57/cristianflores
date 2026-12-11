@@ -2,20 +2,16 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-use App\Models\Usuario;
-use App\Models\Titulo;
-use App\Models\Habilidad;
 use App\Models\Certificado;
+use App\Models\Habilidad;
 use App\Models\Proyecto;
 use App\Models\Red;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\Titulo;
+use App\Models\Usuario;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
     /**
      * Seed the application's database.
      */
@@ -24,19 +20,17 @@ class DatabaseSeeder extends Seeder
         $this->call([
             RolesSeeder::class,
             UsuarioSeeder::class,
+            ServicioSeeder::class,
         ]);
 
-        Usuario::factory(2)->create();
-        Titulo::factory(10)->create();
-        Habilidad::factory(10)->create();
-        Certificado::factory(10)->create();
-        Proyecto::factory(10)->create();
-        Red::factory(10)->create();
-        // User::factory(10)->create();
-
-        // User::factory()->create([
-        //     'name' => 'Test User',
-        //     'email' => 'test@example.com',
-        // ]);
+        // Los datos de demostración solo se generan en desarrollo y pruebas.
+        if (app()->environment('local', 'testing')) {
+            Usuario::factory(2)->create();
+            Titulo::factory(10)->create();
+            Habilidad::factory(10)->create();
+            Certificado::factory(10)->create();
+            Proyecto::factory(10)->create();
+            Red::factory(10)->create();
+        }
     }
 }

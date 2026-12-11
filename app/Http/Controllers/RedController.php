@@ -2,8 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\Red;
+use Illuminate\Http\Request;
+
 class RedController extends Controller
 {
     /**
@@ -12,13 +13,15 @@ class RedController extends Controller
     public function index()
     {
         $redes = Red::all();
-        if ($redes->isEmpty()){
+        if ($redes->isEmpty()) {
             $data = [
-                'message'=> 'Nose encontro el registro',
-                'status'=> 200
+                'message' => 'Nose encontro el registro',
+                'status' => 200,
             ];
-            return response()->json($data,200);
+
+            return response()->json($data, 200);
         }
+
         return response()->json($redes, 200);
     }
 
@@ -35,18 +38,19 @@ class RedController extends Controller
      */
     public function store(Request $request)
     {
-        $validator = validator($request->all(),[
+        $validator = validator($request->all(), [
             'plataforma' => 'required',
             'url' => 'required',
             'usuario_id' => 'required|exists:usuarios,id',
         ]);
 
-        if ($validator->fails()){
+        if ($validator->fails()) {
             $data = [
-                'mesaje'=> 'error en la validacion de los datos',
-                'error'=> $validator->errors(),
-                'status'=> 400
+                'mesaje' => 'error en la validacion de los datos',
+                'error' => $validator->errors(),
+                'status' => 400,
             ];
+
             return response()->json($data, 400);
         }
 
@@ -54,18 +58,20 @@ class RedController extends Controller
             'plataforma' => $request->plataforma,
             'url' => $request->url,
             'estado' => $request->estado ?? 'activo',
-            'usuario_id' => $request->usuario_id
+            'usuario_id' => $request->usuario_id,
         ]);
-        
-        if (!$red){
+
+        if (! $red) {
             $data = [
-                'mesaje'=> 'error al crear el registro',
-                'status'=> 500
+                'mesaje' => 'error al crear el registro',
+                'status' => 500,
             ];
+
             return response()->json($data, 500);
         }
+
         return response()->json($red, 201);
-       
+
     }
 
     /**
@@ -74,13 +80,15 @@ class RedController extends Controller
     public function show(string $id)
     {
         $red = Red::find($id);
-        if (!$red) {
+        if (! $red) {
             $data = [
-                'message'=> 'Red no encontrada',
-                'status'=> 404
+                'message' => 'Red no encontrada',
+                'status' => 404,
             ];
+
             return response()->json($data, 404);
         }
+
         return response()->json($red, 200);
     }
 
@@ -90,13 +98,15 @@ class RedController extends Controller
     public function edit(string $id)
     {
         $red = Red::find($id);
-        if (!$red) {
+        if (! $red) {
             $data = [
-                'message'=> 'Red no encontrada',
-                'status'=> 404
+                'message' => 'Red no encontrada',
+                'status' => 404,
             ];
+
             return response()->json($data, 404);
         }
+
         return response()->json($red, 200);
     }
 
@@ -106,49 +116,52 @@ class RedController extends Controller
     public function update(Request $request, string $id)
     {
         $red = Red::find($id);
-        if (!$red) {
+        if (! $red) {
             $data = [
-                'message'=> 'Red no encontrada',
-                'status'=> 404
+                'message' => 'Red no encontrada',
+                'status' => 404,
             ];
+
             return response()->json($data, 404);
         }
 
-        $validator = validator($request->all(),[
+        $validator = validator($request->all(), [
             'plataforma' => 'required',
             'url' => 'required',
             'usuario_id' => 'required|exists:usuarios,id',
         ]);
 
-        if ($validator->fails()){
+        if ($validator->fails()) {
             $data = [
-                'mesaje'=> 'error en la validacion de los datos',
-                'error'=> $validator->errors(),
-                'status'=> 400
+                'mesaje' => 'error en la validacion de los datos',
+                'error' => $validator->errors(),
+                'status' => 400,
             ];
+
             return response()->json($data, 400);
         }
 
         $red->update([
             'plataforma' => $request->plataforma,
             'url' => $request->url,
-            'usuario_id' => $request->usuario_id
+            'usuario_id' => $request->usuario_id,
         ]);
-        
+
         return response()->json($red, 200);
     }
 
     /**
      * update partially the specified resource from storage.
      */
-    public function updatePartial(Request $request, string $id) 
+    public function updatePartial(Request $request, string $id)
     {
         $red = Red::find($id);
-        if (!$red) {
+        if (! $red) {
             $data = [
-                'message'=> 'Red no encontrada',
-                'status'=> 404
+                'message' => 'Red no encontrada',
+                'status' => 404,
             ];
+
             return response()->json($data, 404);
         }
 
@@ -162,7 +175,7 @@ class RedController extends Controller
             $red->usuario_id = $request->usuario_id;
         }
         $red->save();
-        
+
         return response()->json($red, 200);
     }
 
@@ -172,15 +185,17 @@ class RedController extends Controller
     public function destroy(string $id)
     {
         $red = Red::find($id);
-        if (!$red) {
+        if (! $red) {
             $data = [
-                'message'=> 'Red no encontrada',
-                'status'=> 404
+                'message' => 'Red no encontrada',
+                'status' => 404,
             ];
+
             return response()->json($data, 404);
         }
 
         $red->delete();
+
         return response()->json(['message' => 'Red eliminada correctamente'], 200);
     }
 }

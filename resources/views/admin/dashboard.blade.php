@@ -15,11 +15,14 @@
         <a href="{{ route('habilidades.create') }}" class="btn-quick" style="border-color: #ffbb2c; color: #ffbb2c;">
             <i class="fas fa-code"></i> Nueva Habilidad
         </a>
+        <a href="{{ route('servicios.create') }}" class="btn-quick" style="border-color: #21decf; color: #21decf;">
+            <i class="fas fa-concierge-bell"></i> Nuevo Servicio
+        </a>
     </div>
 
     {{-- ========== TARJETAS DE ESTADÍSTICAS ========== --}}
     <div class="row g-4 mb-4">
-        <div class="col-xl-4 col-lg-6 col-md-6">
+        <div class="col-xl-3 col-lg-6 col-md-6">
             <div class="stat-card">
                 <i class="fas fa-graduation-cap stat-icon" style="color: #21decf;"></i>
                 <div class="stat-number">{{ $usuario->titulos->count() }}</div>
@@ -32,7 +35,7 @@
             </div>
         </div>
 
-        <div class="col-xl-4 col-lg-6 col-md-6">
+        <div class="col-xl-3 col-lg-6 col-md-6">
             <div class="stat-card">
                 <i class="fas fa-certificate stat-icon" style="color: #ffbb2c;"></i>
                 <div class="stat-number">{{ $usuario->certificados->count() }}</div>
@@ -45,7 +48,7 @@
             </div>
         </div>
 
-        <div class="col-xl-4 col-lg-6 col-md-6">
+        <div class="col-xl-3 col-lg-6 col-md-6">
             <div class="stat-card">
                 <i class="fas fa-project-diagram stat-icon" style="color: #e80368;"></i>
                 <div class="stat-number">{{ $usuario->proyectos->count() }}</div>
@@ -55,6 +58,31 @@
                     {{ $usuario->proyectos->where('fecha_fin', '>=', now())->count() > 0 ? 'En curso: '.$usuario->proyectos->where('fecha_fin', '>=', now())->count() : '0' }}
                 </span>
                 <i class="fas fa-project-diagram stat-bg-icon"></i>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-lg-6 col-md-6">
+            <div class="stat-card">
+                <i class="fas fa-concierge-bell stat-icon" style="color: #5578ff;"></i>
+                <div class="stat-number">{{ $usuario->servicios->count() }}</div>
+                <div class="stat-label">Servicios</div>
+                <span class="stat-trend up">
+                    <i class="fas fa-arrow-up"></i>
+                    {{ $usuario->servicios->where('estado', 'activo')->count() > 0 ? 'Activos: '.$usuario->servicios->where('estado', 'activo')->count() : '0' }}
+                </span>
+                <i class="fas fa-concierge-bell stat-bg-icon"></i>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-lg-6 col-md-6">
+            <div class="stat-card">
+                <i class="fas fa-envelope stat-icon" style="color: #e80368;"></i>
+                <div class="stat-number">{{ $mensajesSinLeer }}</div>
+                <div class="stat-label">Mensajes sin leer</div>
+                <a href="{{ route('admin.mensajes.index') }}" class="stat-trend up" style="text-decoration: none;">
+                    <i class="fas fa-arrow-right"></i> Ver bandeja
+                </a>
+                <i class="fas fa-envelope stat-bg-icon"></i>
             </div>
         </div>
     </div>
@@ -219,11 +247,58 @@
                                 <tr>
                                     <td>{{ $proyecto->titulo }}</td>
                                     <td>{{ $proyecto->funcion }}</td>
-                                    <td>{{ \Carbon\Carbon::parse($proyecto->fecha_fin)->format('m/Y') }}</td>
+                                    <td>{{ $proyecto->fecha_fin ? \Carbon\Carbon::parse($proyecto->fecha_fin)->format('m/Y') : 'En curso' }}</td>
                                 </tr>
                             @empty
                                 <tr>
                                     <td colspan="3" class="text-center text-muted">No hay proyectos registrados.</td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        {{-- Servicios --}}
+        <div class="col-xl-6">
+            <div class="content-card">
+                <div class="card-header-custom">
+                    <span class="card-title"><i class="fas fa-concierge-bell"></i> Servicios Publicados</span>
+                    <a href="{{ route('servicios.create') }}" class="card-action"><i class="fas fa-plus-circle"></i> Nuevo</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table-titulos">
+                        <thead>
+                            <tr>
+                                <th>Servicio</th>
+                                <th>Enlaces</th>
+                                <th>Estado</th>
+                                <th style="text-align: center;">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse($usuario->servicios->take(5) as $servicio)
+                                <tr>
+                                    <td>
+                                        <i class="{{ $servicio->icono ?: 'bi bi-briefcase' }}" style="color: #21decf; margin-right: 6px;"></i>
+                                        {{ $servicio->titulo }}
+                                    </td>
+                                    <td>{{ $servicio->enlaces_count ?? $servicio->enlaces->count() }}</td>
+                                    <td>
+                                        <span class="badge-estado {{ $servicio->estado === 'activo' ? 'actual' : 'pasado' }}">
+                                            {{ ucfirst($servicio->estado) }}
+                                        </span>
+                                    </td>
+                                    <td style="text-align: center;">
+                                        <a href="{{ route('servicios.edit', $servicio->id) }}" class="btn-edit" title="Editar servicio">
+                                            <i class="fas fa-pencil-alt"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted">No hay servicios registrados.</td>
                                 </tr>
                             @endforelse
                         </tbody>

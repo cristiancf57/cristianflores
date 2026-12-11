@@ -2253,3 +2253,331 @@ section .container {
 .content-card .form-group img:hover {
     transform: scale(1.5);
 }
+
+.content-card .form-group img.previsualizacion:hover {
+    transform: none;
+}
+
+/*--------------------------------------------------------------
+# Service Detail (public)
+--------------------------------------------------------------*/
+.service-hero {
+    padding: 60px 0 50px;
+    position: relative;
+}
+
+.service-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: rgba(255, 255, 255, 0.7);
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 35px;
+}
+
+.service-back:hover {
+    color: #21decf;
+}
+
+.service-hero-content {
+    display: flex;
+    gap: 28px;
+    align-items: flex-start;
+}
+
+.service-icon {
+    flex: 0 0 90px;
+    width: 90px;
+    height: 90px;
+    background: #21decf;
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 15px 35px rgba(33, 222, 207, 0.25);
+}
+
+.service-icon i {
+    font-size: 44px;
+    color: #fff;
+}
+
+.service-eyebrow {
+    display: inline-block;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    font-size: 12px;
+    font-weight: 700;
+    color: #21decf;
+    margin-bottom: 10px;
+}
+
+.service-hero h1 {
+    font-size: 46px;
+    font-weight: 800;
+    margin-bottom: 16px;
+}
+
+.service-hero p {
+    max-width: 760px;
+    color: rgba(255, 255, 255, 0.75);
+    font-size: 16px;
+    line-height: 1.8;
+    margin-bottom: 24px;
+}
+
+.service-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.btn-service-primary,
+.btn-service-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 22px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 14px;
+    transition: all 0.3s ease;
+}
+
+.btn-service-primary {
+    background: #21decf;
+    color: #040404;
+}
+
+.btn-service-primary:hover {
+    background: #1bc4b7;
+    color: #040404;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(33, 222, 207, 0.3);
+}
+
+.btn-service-secondary {
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.btn-service-secondary:hover {
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+}
+
+.service-main {
+    padding-bottom: 70px;
+}
+
+.service-cover-card {
+    margin-bottom: 50px;
+    border-radius: 22px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.service-cover-link {
+    position: relative;
+    display: block;
+}
+
+.service-cover-link img {
+    width: 100%;
+    max-height: 480px;
+    object-fit: cover;
+}
+
+.service-preview-badge {
+    position: absolute;
+    right: 18px;
+    bottom: 18px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(4, 4, 4, 0.75);
+    color: #fff;
+    padding: 8px 14px;
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: 600;
+    backdrop-filter: blur(6px);
+}
+
+.service-link-card {
+    height: 100%;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 18px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.service-link-card:hover {
+    transform: translateY(-5px);
+    border-color: rgba(33, 222, 207, 0.4);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+}
+
+.service-link-preview {
+    display: block;
+    position: relative;
+    overflow: hidden;
+}
+
+.service-link-preview img {
+    width: 100%;
+    height: 190px;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+}
+
+.service-link-preview:hover img {
+    transform: scale(1.04);
+}
+
+.service-link-placeholder {
+    height: 190px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, rgba(33, 222, 207, 0.15), rgba(33, 222, 207, 0.03));
+}
+
+.service-link-placeholder i {
+    font-size: 56px;
+    color: #21decf;
+}
+
+.service-link-content {
+    padding: 22px;
+}
+
+.service-link-content h3 {
+    font-size: 19px;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.service-link-content p {
+    color: rgba(255, 255, 255, 0.65);
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 16px;
+}
+
+.service-link-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #21decf;
+    font-weight: 700;
+    font-size: 14px;
+}
+
+.service-link-action:hover {
+    gap: 11px;
+}
+
+.service-empty {
+    text-align: center;
+    padding: 60px 20px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px dashed rgba(255, 255, 255, 0.15);
+    border-radius: 18px;
+}
+
+.service-empty i {
+    font-size: 50px;
+    color: #21decf;
+}
+
+.service-empty h3 {
+    font-size: 22px;
+    margin: 15px 0 8px;
+}
+
+.service-empty p {
+    color: rgba(255, 255, 255, 0.6);
+    margin: 0;
+}
+
+.service-footer-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 55px;
+}
+
+.service-footer {
+    padding: 25px 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    text-align: center;
+    color: rgba(255, 255, 255, 0.45);
+    font-size: 13px;
+}
+
+.service-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 16px;
+    font-size: 13px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.75);
+}
+
+.services .icon-box:hover .service-more {
+    color: #040404;
+}
+
+.project-thumb-link {
+    display: inline-block;
+    margin-right: 14px;
+    margin-bottom: 10px;
+    float: left;
+}
+
+.project-thumb-link img {
+    width: 150px;
+    height: 90px;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    transition: transform 0.3s ease, border-color 0.3s ease;
+}
+
+.project-thumb-link:hover img {
+    transform: translateY(-3px);
+    border-color: #21decf;
+}
+
+@media (max-width: 768px) {
+    .service-hero-content {
+        flex-direction: column;
+    }
+
+    .service-hero h1 {
+        font-size: 34px;
+    }
+
+    .service-icon {
+        flex-basis: 70px;
+        width: 70px;
+        height: 70px;
+    }
+
+    .service-icon i {
+        font-size: 34px;
+    }
+
+    .project-thumb-link {
+        float: none;
+        display: block;
+        margin-right: 0;
+    }
+}

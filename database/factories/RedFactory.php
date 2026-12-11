@@ -20,7 +20,7 @@ class RedFactory extends Factory
         return [
             'plataforma' => fake()->word(),
             'url' => fake()->url(),
-            'usuario_id' => 1, 
+            'usuario_id' => 1,
         ];
     }
 }

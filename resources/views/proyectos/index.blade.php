@@ -25,7 +25,7 @@
                             <tr>
                                 {{-- IMAGEN --}}
                                 <td>
-                                    <img src="{{ asset('assets/img/portafolio/' . ($proyecto->imagen ?? 'default.jpg')) }}" 
+                                    <img src="{{ $proyecto->imagen_url }}"
                                          alt="{{ $proyecto->titulo }}"
                                          style="width: 100px; height: 50px; object-fit: cover; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1);">
                                 </td>

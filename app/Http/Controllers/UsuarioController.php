@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Models\MensajeContacto;
 use App\Models\Usuario;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+
 class UsuarioController extends Controller
 {
     /**
@@ -12,12 +14,22 @@ class UsuarioController extends Controller
      */
     public function index()
     {
-        $usuario = Usuario::with(['titulos', 'habilidades', 'certificados', 'proyectos', 'redes'])->where('id', 1)->first();
-        
-        if (!$usuario) {
+        $usuario = Usuario::with([
+            'titulos',
+            'habilidades',
+            'certificados',
+            'proyectos',
+            'redes',
+            'servicios' => fn ($query) => $query->where('estado', 'activo')
+                ->with('enlaces')
+                ->orderBy('orden')
+                ->orderBy('id'),
+        ])->orderBy('id')->first();
+
+        if (! $usuario) {
             return response()->json([
                 'message' => 'No se encontró el registro',
-                'status' => 404
+                'status' => 404,
             ], 404);
         }
         $usuario->titulos = $usuario->titulos->sortByDesc('id');
@@ -53,24 +65,16 @@ class UsuarioController extends Controller
             'password' => 'required',
         ]);
 
-        // Verificar si el usuario existe
-        $user = Usuario::where('email', $credentials['email'])->first();
-
-        if (!$user) {
-            return back()->withErrors([
-                'email' => 'No existe un usuario con ese email.',
-            ])->onlyInput('email');
-        }
-
         // Intentar autenticar con el guard por defecto (web)
         if (Auth::attempt($credentials, $request->remember)) {
             $request->session()->regenerate();
+
             return redirect()->intended('/admin/dashboard');
         }
 
-        // Si falla, la contraseña es incorrecta
+        // Credenciales incorrectas (no revelar si el correo existe)
         return back()->withErrors([
-            'password' => 'La contraseña es incorrecta.',
+            'email' => 'Las credenciales no son correctas.',
         ])->onlyInput('email');
     }
 
@@ -80,6 +84,7 @@ class UsuarioController extends Controller
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+
         return redirect('/admin');
     }
 
@@ -88,13 +93,22 @@ class UsuarioController extends Controller
         $usuario = Auth::user();
 
         // Si no está autenticado, redirigir al login
-        if (!$usuario) {
+        if (! $usuario) {
             // return redirect()->route('admin.login');
             return response()->view('admin.login');
         }
 
         // Cargar relaciones y ordenar
-        $usuario->load(['titulos', 'habilidades', 'certificados', 'proyectos', 'redes']);
+        $usuario->load([
+            'titulos',
+            'habilidades',
+            'certificados',
+            'proyectos',
+            'redes',
+            'servicios' => fn ($query) => $query->withCount('enlaces')
+                ->orderBy('orden')
+                ->orderByDesc('id'),
+        ]);
 
         // Ordenar relaciones por ID descendente
         $usuario->titulos = $usuario->titulos->sortByDesc('id');
@@ -103,7 +117,9 @@ class UsuarioController extends Controller
         $usuario->proyectos = $usuario->proyectos->sortByDesc('id');
 
         // Pasar los datos a la vista
-        return response()->view('admin.dashboard', compact('usuario'));
+        $mensajesSinLeer = MensajeContacto::where('leido', false)->count();
+
+        return response()->view('admin.dashboard', compact('usuario', 'mensajesSinLeer'));
         // return response()->json($usuario, 200);
     }
 
@@ -112,7 +128,7 @@ class UsuarioController extends Controller
      */
     public function store(Request $request)
     {
-        $validator = validator($request->all(),[
+        $validator = validator($request->all(), [
             'nombre' => 'required',
             'apellido' => 'required',
             'email' => 'required|email|unique:usuarios,email',
@@ -120,12 +136,13 @@ class UsuarioController extends Controller
             'rol_id' => 'required|exists:roles,id',
         ]);
 
-        if ($validator->fails()){
+        if ($validator->fails()) {
             $data = [
-                'mesaje'=> 'error en la validacion de los datos',
-                'error'=> $validator->errors(),
-                'status'=> 400
+                'mesaje' => 'error en la validacion de los datos',
+                'error' => $validator->errors(),
+                'status' => 400,
             ];
+
             return response()->json($data, 400);
         }
 
@@ -145,12 +162,13 @@ class UsuarioController extends Controller
             'descripcion' => $request->descripcion,
             'rol_id' => $request->rol_id ?? 1,
         ]);
-        
-        if (!$usuario){
+
+        if (! $usuario) {
             $data = [
-                'message'=> 'error al crear el usuario',
-                'status'=> 500
+                'message' => 'error al crear el usuario',
+                'status' => 500,
             ];
+
             return response()->json($data, 500);
         }
 
@@ -163,13 +181,15 @@ class UsuarioController extends Controller
     public function show(string $id)
     {
         $usuario = Usuario::find($id);
-        if (!$usuario) {
+        if (! $usuario) {
             $data = [
-                'message'=> 'Usuario no encontrado',
-                'status'=> 404
+                'message' => 'Usuario no encontrado',
+                'status' => 404,
             ];
+
             return response()->json($data, 404);
         }
+
         return response()->json($usuario, 200);
     }
 
@@ -179,13 +199,15 @@ class UsuarioController extends Controller
     public function edit(string $id)
     {
         $usuario = Usuario::find($id);
-        if (!$usuario) {
+        if (! $usuario) {
             $data = [
-                'message'=> 'Usuario no encontrado',
-                'status'=> 404
+                'message' => 'Usuario no encontrado',
+                'status' => 404,
             ];
+
             return response()->json($data, 404);
         }
+
         return response()->json($usuario, 200);
     }
 
@@ -195,11 +217,12 @@ class UsuarioController extends Controller
     public function update(Request $request, string $id)
     {
         $usuario = Usuario::find($id);
-        if (!$usuario) {
+        if (! $usuario) {
             $data = [
-                'message'=> 'Usuario no encontrado',
-                'status'=> 404
+                'message' => 'Usuario no encontrado',
+                'status' => 404,
             ];
+
             return response()->json($data, 404);
         }
         // Actualizar los campos del usuario
@@ -223,13 +246,15 @@ class UsuarioController extends Controller
     /**
      * Update partially the specified resource in storage.
      */
-    public function updatePartial(Request $request, string $id) {
+    public function updatePartial(Request $request, string $id)
+    {
         $usuario = Usuario::find($id);
-        if (!$usuario) {
+        if (! $usuario) {
             $data = [
-                'message'=> 'Usuario no encontrado',
-                'status'=> 404
+                'message' => 'Usuario no encontrado',
+                'status' => 404,
             ];
+
             return response()->json($data, 404);
         }
 
@@ -281,19 +306,21 @@ class UsuarioController extends Controller
     public function destroy(string $id)
     {
         $usuario = Usuario::find($id);
-        if (!$usuario) {
+        if (! $usuario) {
             $data = [
-                'message'=> 'Usuario no encontrado',
-                'status'=> 404
+                'message' => 'Usuario no encontrado',
+                'status' => 404,
             ];
+
             return response()->json($data, 404);
         }
         $usuario->delete();
 
         $data = [
-            'message'=> 'Usuario eliminado',
-            'status'=> 200
+            'message' => 'Usuario eliminado',
+            'status' => 200,
         ];
+
         return response()->json($data, 200);
     }
 }

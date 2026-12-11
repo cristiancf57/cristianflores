@@ -1,0 +1,11 @@
+# Nixpacks: instalación de PHP y dependencias sin compilar assets con Node.
+# Los estilos y scripts se sirven por CDN desde las vistas.
+[phases.install]
+cmds = [
+  "composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader",
+]
+
+[phases.build]
+cmds = [
+  "php artisan view:cache",
+]

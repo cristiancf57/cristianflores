@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('abreviatura')->nullable();
             $table->string('titulo');
-             $table->enum('estado', ['actual', 'pasado'])->default('actual');
+            $table->enum('estado', ['actual', 'pasado'])->default('actual');
             $table->string('nivel')->nullable();
             $table->string('institucion')->nullable();
             $table->foreignId('usuario_id')->constrained('usuarios')->onDelete('cascade');

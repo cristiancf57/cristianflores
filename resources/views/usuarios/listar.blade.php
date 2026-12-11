@@ -1,31 +1,34 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 
 <head>
   <meta charset="utf-8">
   <meta content="width=device-width, initial-scale=1.0" name="viewport">
 
-  <title>Personal</title>
-  <meta content="" name="description">
-  <meta content="" name="keywords">
+  <title>{{ trim(($usuario->nombre ?? 'Cristian').' '.($usuario->apellido ?? 'Flores')) }} | Portafolio profesional</title>
+  <meta name="description" content="{{ \Illuminate\Support\Str::limit(strip_tags($usuario->presentacion ?: $usuario->descripcion ?: 'Portafolio profesional de desarrollo web, redes y servidores.'), 155) }}">
+  <meta name="keywords" content="desarrollo web, Laravel, PHP, redes, servidores, soporte técnico, Cristian Flores">
 
   <!-- Favicons -->
-  <link href="assets/img/favicon.png" rel="icon">
-  <link href="assets/img/apple-touch-icon.png" rel="apple-touch-icon">
+  <link href="{{ asset('favicon.ico') }}" rel="icon" sizes="any">
+  <link href="{{ asset('assets/img/favicon.png') }}" rel="icon" type="image/png">
+  <link href="{{ asset('assets/img/apple-touch-icon.png') }}" rel="apple-touch-icon">
+  <link href="{{ asset('site.webmanifest') }}" rel="manifest">
+  <meta name="theme-color" content="#0b1220">
 
   <!-- Google Fonts -->
   <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,300i,400,400i,600,600i,700,700i|Raleway:300,300i,400,400i,500,500i,600,600i,700,700i|Poppins:300,300i,400,400i,500,500i,600,600i,700,700i" rel="stylesheet">
 
   <!-- Vendor CSS Files -->
-  <link href="assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
-  <link href="assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
-  <link href="assets/vendor/boxicons/css/boxicons.min.css" rel="stylesheet">
-  <link href="assets/vendor/glightbox/css/glightbox.min.css" rel="stylesheet">
-  <link href="assets/vendor/remixicon/remixicon.css" rel="stylesheet">
-  <link href="assets/vendor/swiper/swiper-bundle.min.css" rel="stylesheet">
+  <link href="{{ asset('assets/vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
+  <link href="{{ asset('assets/vendor/bootstrap-icons/bootstrap-icons.css') }}" rel="stylesheet">
+  <link href="{{ asset('assets/vendor/boxicons/css/boxicons.min.css') }}" rel="stylesheet">
+  <link href="{{ asset('assets/vendor/glightbox/css/glightbox.min.css') }}" rel="stylesheet">
+  <link href="{{ asset('assets/vendor/remixicon/remixicon.css') }}" rel="stylesheet">
+  <link href="{{ asset('assets/vendor/swiper/swiper-bundle.min.css') }}" rel="stylesheet">
 
   <!-- Template Main CSS File -->
-  <link href="/assets/css/style.css" rel="stylesheet">
+  <link href="{{ asset('assets/css/style.css') }}" rel="stylesheet">
 
 </head>
 
@@ -35,14 +38,15 @@
   <header id="header">
     <div class="container">
 
-      <h1><a href="index.html">Cristian Flores</a></h1>
-      <h2>Soy <span> Desarrolador Web</span> y Diseñador Gráfico</h2>
+      <h1><a href="{{ route('usuarios.index') }}">Cristian Flores</a></h1>
+      <h2>Soy <span> Desarrollador Web</span> y Diseñador Gráfico</h2>
 
       <nav id="navbar" class="navbar">
         <ul>
           <li><a class="nav-link active" href="#header">Inicio</a></li>
           <li><a class="nav-link" href="#about">Información</a></li>
-          <li><a class="nav-link" href="#services">Proyectos</a></li>
+          <li><a class="nav-link" href="#services">Servicios</a></li>
+          <li><a class="nav-link" href="#resume">Proyectos</a></li>
           <li><a class="nav-link" href="#contact">Contacto</a></li>
         </ul>
         <i class="bi bi-list mobile-nav-toggle"></i>
@@ -71,8 +75,7 @@
 
       <div class="row">
         <div class="col-lg-4" data-aos="fade-right">
-          {{-- <img src="{{ asset('img/' . ($usuario->perfil ?? 'mee1.jpg')) }}" class="img-fluid" alt="{{ $usuario->nombre }}"> --}}
-          <img src="assets/img/{{ $usuario->perfil ?? 'mee1.jpg' }}" class="img-fluid" alt="{{ $usuario->nombre }}">
+          <img src="{{ asset('assets/img/' . ($usuario->perfil ?? 'mee1.jpg')) }}" class="img-fluid" alt="{{ $usuario->nombre }}">
         </div>
         <div class="col-lg-8 pt-4 pt-lg-0 content" data-aos="fade-left">
           <h3>
@@ -101,7 +104,7 @@
                             {{ $titulo->titulo }}
                             @if (!$loop->last), @endif
                         @empty
-                            Estuadiante
+                            Estudiante
                         @endforelse
                     </span></li>
                 <li><i class="bi bi-chevron-right"></i> <strong>Email:</strong> <span>{{ $usuario->email }}</span></li>
@@ -133,7 +136,7 @@
         <div class="col-lg-3 col-md-6 mt-5 mt-md-0">
           <div class="count-box">
             <i class="bi bi-journal-richtext"></i>
-            <span data-purecounter-start="0" data-purecounter-end="15" data-purecounter-duration="1" class="purecounter"></span>
+            <span data-purecounter-start="0" data-purecounter-end="{{ isset($usuario) ? $usuario->proyectos->count() : 0 }}" data-purecounter-duration="1" class="purecounter"></span>
             <p>Proyectos</p>
           </div>
         </div>
@@ -149,7 +152,7 @@
         <div class="col-lg-3 col-md-6 mt-5 mt-lg-0">
           <div class="count-box">
             <i class="bi bi-award"></i>
-            <span data-purecounter-start="0" data-purecounter-end="12" data-purecounter-duration="1" class="purecounter"></span>
+            <span data-purecounter-start="0" data-purecounter-end="{{ isset($usuario) ? $usuario->certificados->count() : 0 }}" data-purecounter-duration="1" class="purecounter"></span>
             <p>Certificaciones</p>
           </div>
         </div>
@@ -290,18 +293,27 @@
                         <h4>{{ $proyecto->titulo }}</h4>
                         <h5>{{ \Carbon\Carbon::parse($proyecto->fecha_inicio)->format('M-Y') }}</h5>
                         <p><em>Rol: {{ $proyecto->funcion }}</em></p>
-                        <p>
-                            <ul>
-                                <li>{{ $proyecto->descripcion }}</li>
-                                @if($proyecto->url)
-                                    <li>
-                                        <a href="{{ $proyecto->url }}" target="_blank">
-                                            Ver proyecto
-                                        </a>
-                                    </li>
-                                @endif
-                            </ul>
-                        </p>
+
+                        @if($proyecto->imagen && $proyecto->imagen !== 'default.jpg')
+                            <a href="{{ $proyecto->imagen_url }}"
+                               class="glightbox project-thumb-link"
+                               data-gallery="proyectos"
+                               title="Ver vista previa de {{ $proyecto->titulo }}">
+                                <img src="{{ $proyecto->imagen_url }}"
+                                     alt="{{ $proyecto->titulo }}"
+                                     loading="lazy">
+                            </a>
+                        @endif
+
+                        <p>{{ $proyecto->descripcion }}</p>
+
+                        @if($proyecto->url)
+                            <p class="mb-0">
+                                <a href="{{ $proyecto->url }}" target="_blank" rel="noopener">
+                                    <i class="bi bi-box-arrow-up-right"></i> Ver proyecto
+                                </a>
+                            </p>
+                        @endif
                     </div>
                 @endforeach
             @else
@@ -324,39 +336,30 @@
         <p>My Services</p>
       </div>
 
-      <div class="row">
-        <div class="col-lg-4 col-md-6 d-flex align-items-stretch">
-          <div class="icon-box">
-            <div class="icon"><i class="bi bi-code-slash"></i></div>
-            <h4><a href="">Dedarrollo Web</a></h4>
-            <p>Utilizando tecnologías modernas para crear sitios web responsivos, optimizados y atractivos, adaptándose a las necesidades de cada cliente. </p>
-          </div>
-        </div>
+      <div class="row g-4">
+        @forelse($usuario->servicios as $servicio)
+          <div class="col-lg-4 col-md-6 d-flex align-items-stretch">
+            <div class="icon-box">
+              <div class="icon">
+                <i class="{{ $servicio->icono ?: 'bi bi-briefcase' }}"></i>
+              </div>
+              <h4>
+                <a href="{{ route('servicios.show', $servicio->id) }}">
+                  {{ $servicio->titulo }}
+                </a>
+              </h4>
+              <p>{{ \Illuminate\Support\Str::limit($servicio->descripcion, 180) }}</p>
 
-        <div class="col-lg-4 col-md-6 d-flex align-items-stretch mt-4 mt-md-0">
-          <div class="icon-box">
-            <div class="icon"><i class="bi bi-router"></i></div>
-            <h4><a href="">Administracion de redes</a></h4>
-            <p>Configuración y administracion de redes LAN y WLAN de acuerdo a las necesidades de la empresa.</p>
+              <a href="{{ route('servicios.show', $servicio->id) }}" class="service-more">
+                Ver enlaces y detalles <i class="bi bi-arrow-right"></i>
+              </a>
+            </div>
           </div>
-        </div>
-
-        <div class="col-lg-4 col-md-6 d-flex align-items-stretch mt-4 mt-lg-0">
-          <div class="icon-box">
-            <div class="icon"><i class="bi bi-shield-lock"></i></div>
-            <h4><a href="">Seguridad de la informacion</a></h4>
-            <p>Con un enfoque en la seguridad de la información, asegurando la protección de datos sensibles y la integridad del sistema. Implementa prácticas de cifrado, autenticación robusta para garantizar un entorno digital confiable</p>
+        @empty
+          <div class="col-12 text-center">
+            <p class="text-muted">No hay servicios publicados por el momento.</p>
           </div>
-        </div>
-
-        <div class="col-lg-4 col-md-6 d-flex align-items-stretch mt-4">
-          <div class="icon-box">
-            <div class="icon"><i class="bi bi-bezier"></i></div>
-            <h4><a href="">Diseño gráfico</a></h4>
-            <p>Creación de diseños impactantes para diversos medios y eventos. Especializado en Adobe Creative: Photoshop, Illustrator, Premier pro, After Effects</p>
-          </div>
-        </div>
-
+        @endforelse
       </div>
 
     </div>
@@ -377,7 +380,7 @@
           <div class="info-box">
             <i class="bx bx-map"></i>
             <h3>Mi Dirección</h3>
-            <p>Z. 18 de mayo,c. Aroma, El Alto,</p>
+            <p>{{ $usuario->direccion ?: 'Z. 18 de mayo, c. Aroma, El Alto' }}</p>
           </div>
         </div>
 
@@ -386,7 +389,7 @@
             <i class="bx bx-share-alt"></i>
             <h3>Redes Sociales</h3>
             <div class="social-links">
-              <a href="https://wa.me/59167120162>" class="facebook"><i class="bi bi-whatsapp"></i></a>
+              <a href="https://wa.me/59167120162" target="_blank" rel="noopener" class="facebook"><i class="bi bi-whatsapp"></i></a>
               <a href="https://www.facebook.com/Cristian.Flores57/?locale=es_LA" class="facebook"><i class="bi bi-facebook"></i></a>
               <a href="https://www.instagram.com/cristianflores7772/" class="instagram"><i class="bi bi-instagram"></i></a>
               <a href="https://github.com/cristiancf57" class="google-plus"><i class="bi bi-github"></i></a>
@@ -400,39 +403,64 @@
           <div class="info-box">
             <i class="bx bx-envelope"></i>
             <h3>Email</h3>
-            <p>humbertflores57@gmail.com</p>
+            <p>{{ $usuario->email }}</p>
           </div>
         </div>
         <div class="col-md-6 mt-4 d-flex align-items-stretch">
           <div class="info-box">
             <i class="bx bx-phone-call"></i>
             <h3>Celular</h3>
-            <p>67120162 - {{ $usuario->telefono }}</p>
+            <p>{{ $usuario->telefono }}{{ $usuario->telefono2 ? ' - '.$usuario->telefono2 : '' }}</p>
           </div>
         </div>
       </div>
 
-      <form action="forms/contact.php" method="post" role="form" class="php-email-form mt-4">
+      @if(session('contact_success'))
+        <div class="alert alert-success mt-4" role="alert">
+          <i class="bi bi-check-circle"></i> {{ session('contact_success') }}
+        </div>
+      @endif
+
+      @if($errors->any())
+        <div class="alert alert-danger mt-4" role="alert">
+          <i class="bi bi-exclamation-triangle"></i> Revisa los siguientes datos:
+          <ul class="mb-0 mt-2">
+            @foreach($errors->all() as $error)
+              <li>{{ $error }}</li>
+            @endforeach
+          </ul>
+        </div>
+      @endif
+
+      <form action="{{ route('contacto.store') }}" method="post" role="form" class="contact-form mt-4">
+        @csrf
         <div class="row">
           <div class="col-md-6 form-group">
-            <input type="text" name="name" class="form-control" id="name" placeholder="Your Name" required>
+            <input type="text" name="nombre" class="form-control @error('nombre') is-invalid @enderror" id="nombre" placeholder="Tu nombre" value="{{ old('nombre') }}" required>
+            @error('nombre')
+              <div class="invalid-feedback">{{ $message }}</div>
+            @enderror
           </div>
           <div class="col-md-6 form-group mt-3 mt-md-0">
-            <input type="email" class="form-control" name="email" id="email" placeholder="Your Email" required>
+            <input type="email" class="form-control @error('email') is-invalid @enderror" name="email" id="email" placeholder="Tu correo electrónico" value="{{ old('email') }}" required>
+            @error('email')
+              <div class="invalid-feedback">{{ $message }}</div>
+            @enderror
           </div>
         </div>
         <div class="form-group mt-3">
-          <input type="text" class="form-control" name="subject" id="subject" placeholder="Subject" required>
+          <input type="text" class="form-control @error('asunto') is-invalid @enderror" name="asunto" id="asunto" placeholder="Asunto" value="{{ old('asunto') }}" required>
+          @error('asunto')
+            <div class="invalid-feedback">{{ $message }}</div>
+          @enderror
         </div>
         <div class="form-group mt-3">
-          <textarea class="form-control" name="message" rows="5" placeholder="Message" required></textarea>
+          <textarea class="form-control @error('mensaje') is-invalid @enderror" name="mensaje" rows="5" placeholder="Escribe tu mensaje" required>{{ old('mensaje') }}</textarea>
+          @error('mensaje')
+            <div class="invalid-feedback">{{ $message }}</div>
+          @enderror
         </div>
-        <div class="my-3">
-          <div class="loading">Loading</div>
-          <div class="error-message"></div>
-          <div class="sent-message">Your message has been sent. Thank you!</div>
-        </div>
-        <div class="text-center"><button type="submit">Send Message</button></div>
+        <div class="text-center mt-3"><button type="submit">Enviar mensaje</button></div>
       </form>
 
     </div>
@@ -443,16 +471,15 @@
   </div>
 
   <!-- Vendor JS Files -->
-  <script src="assets/vendor/purecounter/purecounter_vanilla.js"></script>
-  <script src="assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
-  <script src="assets/vendor/glightbox/js/glightbox.min.js"></script>
-  <script src="assets/vendor/isotope-layout/isotope.pkgd.min.js"></script>
-  <script src="assets/vendor/swiper/swiper-bundle.min.js"></script>
-  <script src="assets/vendor/waypoints/noframework.waypoints.js"></script>
-  <script src="assets/vendor/php-email-form/validate.js"></script>
+  <script src="{{ asset('assets/vendor/purecounter/purecounter_vanilla.js') }}"></script>
+  <script src="{{ asset('assets/vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+  <script src="{{ asset('assets/vendor/glightbox/js/glightbox.min.js') }}"></script>
+  <script src="{{ asset('assets/vendor/isotope-layout/isotope.pkgd.min.js') }}"></script>
+  <script src="{{ asset('assets/vendor/swiper/swiper-bundle.min.js') }}"></script>
+  <script src="{{ asset('assets/vendor/waypoints/noframework.waypoints.js') }}"></script>
 
   <!-- Template Main JS File -->
-  <script src="assets/js/main.js"></script>
+  <script src="{{ asset('assets/js/main.js') }}"></script>
 
 </body>
 

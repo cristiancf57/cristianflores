@@ -1,59 +1,159 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Portafolio profesional — Cristian Flores
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Sitio web personal y panel administrativo desarrollado con Laravel 12. El portafolio muestra información profesional, proyectos, habilidades, certificaciones y servicios administrables desde una base de datos. Incluye un formulario de contacto conectado a una bandeja de mensajes en el panel administrativo.
 
-## About Laravel
+## Tecnologías
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- Laravel 12 / PHP 8.2+
+- PostgreSQL en producción (SQLite o PostgreSQL en local)
+- Bootstrap 5, Bootstrap Icons y Font Awesome vía CDN
+- GLightbox para las vistas previas de imágenes
+- Nixpacks + Railway para el despliegue
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Funcionalidades
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- Portafolio público con datos dinámicos del usuario.
+- Sección **My Services** con 5 servicios: Desarrollo Web, Servicio de Internet, Servicio Técnico, Administración de Redes y Administración de Servidores.
+- Página de detalle por servicio con enlaces, imágenes de vista previa y botón de contacto por WhatsApp.
+- Panel administrativo protegido con autenticación.
+- CRUD de títulos, certificados, habilidades, proyectos y servicios.
+- Carga de imágenes principales y de enlaces para los servicios.
+- Formulario de contacto público con validación y almacenamiento en base de datos.
+- Bandeja de mensajes con estado leído/no leído y eliminación.
+- Registro público desactivado y limitación de intentos en el login.
 
-## Learning Laravel
+## Requisitos
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+- PHP 8.2 o superior con `pdo_pgsql` si se usa PostgreSQL.
+- Composer 2.
+- Una base de datos (SQLite para desarrollo rápido o PostgreSQL).
+- Opcional: Node.js solo si deseas compilar assets con Vite (el sitio usa CDN).
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Instalación local
 
-## Laravel Sponsors
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+Edita `.env` y define:
 
-### Premium Partners
+```env
+APP_URL=http://localhost:8000
+DB_CONNECTION=sqlite
+ADMIN_EMAIL=tu-correo@example.com
+ADMIN_PASSWORD=una-contraseña-segura
+```
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+Crea la base de datos SQLite y ejecuta las migraciones con los datos iniciales:
 
-## Contributing
+```bash
+# Windows
+type nul > database/database.sqlite
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+# Linux / macOS
+touch database/database.sqlite
 
-## Code of Conduct
+php artisan migrate --seed
+php artisan serve
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+El sitio estará disponible en `http://localhost:8000` y el panel en `http://localhost:8000/admin`.
 
-## Security Vulnerabilities
+> Los datos de demostración (proyectos, certificados y habilidades falsas) solo se generan cuando `APP_ENV=local` o `APP_ENV=testing`.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Comandos útiles
 
-## License
+```bash
+php artisan migrate --seed     # Migrar y sembrar roles, admin y servicios
+php artisan test               # Ejecutar las pruebas
+php artisan view:cache         # Compilar las vistas Blade
+vendor/bin/pint                # Formatear el código
+php artisan route:list         # Revisar las rutas registradas
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Seguridad
+
+- El registro público está deshabilitado (`Auth::routes(['register' => false])`).
+- El login administrativo tiene limitación de intentos (`throttle:6,1`).
+- La contraseña del administrador nunca se guarda en el repositorio: se toma de `ADMIN_PASSWORD`.
+- El formulario de contacto tiene limitación de envíos (`throttle:5,1`) y validación estricta.
+- Si la contraseña anterior del administrador estuvo expuesta en el historial de Git, cámbiala en la base de datos y en el entorno de producción.
+
+## Despliegue en Railway
+
+El proyecto incluye `railway.toml`, `nixpacks.toml` y `scripts/start.sh`. El arranque limpia cachés, ejecuta las migraciones, siembra datos si se solicita y publica la aplicación con el servidor PHP.
+
+### 1. Crear el proyecto
+
+1. Sube los cambios a GitHub.
+2. En Railway, crea un proyecto con **Deploy from GitHub repo** y selecciona el repositorio.
+3. Agrega un servicio **PostgreSQL** al mismo proyecto.
+4. En el servicio web, abre **Variables** y añade las variables de `.env.railway.example`.
+
+Variables mínimas:
+
+```env
+APP_NAME="Cristian Flores"
+APP_ENV=production
+APP_KEY=base64:...
+APP_DEBUG=false
+APP_URL=https://tu-dominio.up.railway.app
+SESSION_SECURE_COOKIE=true
+ADMIN_EMAIL=tu-correo@example.com
+ADMIN_PASSWORD=una-contraseña-muy-segura
+ADMIN_USERNAME=admin
+RUN_SEEDERS=true
+```
+
+Genera `APP_KEY` localmente con:
+
+```bash
+php artisan key:generate --show
+```
+
+`DATABASE_URL` la inyecta Railway automáticamente al enlazar PostgreSQL; el proyecto la detecta y usa el driver `pgsql`.
+
+### 2. Primer despliegue
+
+Con `RUN_SEEDERS=true`, el script de arranque ejecuta `php artisan db:seed --force` y crea:
+
+- Los roles `user`, `admin` y `editor`.
+- El usuario administrador definido en `ADMIN_*`.
+- Los 5 servicios con sus portadas y enlaces de ejemplo.
+
+Después del primer despliegue, cambia `RUN_SEEDERS` a `false` para no volver a ejecutar los seeders en cada redeploy.
+
+La ruta de salud es `/up`.
+
+### 3. Persistencia de imágenes
+
+Railway usa un sistema de archivos efímero. Las imágenes nuevas se guardan en `storage/app/public` (disco `public` de Laravel). Para conservarlas entre despliegues:
+
+1. En el servicio web de Railway, crea un **Volume**.
+2. Móntalo en `/app/storage/app/public`.
+3. El script de arranque ejecuta `php artisan storage:link` para publicar los archivos.
+
+Las portadas e imágenes de ejemplo incluidas en el repositorio viven en `public/assets/img` y siempre están disponibles. Si no se configura un volumen, las imágenes subidas desde el panel se perderán al redeploy.
+
+### 4. Comprobar el despliegue
+
+- Abre `/` para ver el portafolio.
+- Abre `/admin` e inicia sesión con `ADMIN_EMAIL` y `ADMIN_PASSWORD`.
+- Envía un mensaje desde la sección de contacto y revísalo en **Mensajes**.
+- Verifica que `/up` responda correctamente.
+
+## Estructura relevante
+
+```text
+app/Http/Controllers/          Controladores públicos y administrativos
+app/Models/                    Modelos Eloquent
+app/Support/Imagenes.php       Resolución de imágenes públicas y persistentes
+database/migrations/           Migraciones de la base de datos
+database/seeders/              Roles, administrador, servicios y datos demo
+resources/views/               Vistas Blade públicas y del panel
+scripts/start.sh               Arranque para Railway
+railway.toml                   Configuración de despliegue
+nixpacks.toml                  Instalación de PHP sin build de Node
+```

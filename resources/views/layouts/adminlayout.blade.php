@@ -5,11 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard Admin</title>
 
+    {{-- Favicons --}}
+    <link href="{{ asset('favicon.ico') }}" rel="icon" sizes="any">
+    <link href="{{ asset('assets/img/favicon.png') }}" rel="icon" type="image/png">
+    <link href="{{ asset('assets/img/apple-touch-icon.png') }}" rel="apple-touch-icon">
+
     {{-- Bootstrap --}}
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 
     {{-- Font Awesome --}}
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    {{-- Bootstrap Icons (iconos bi usados por los servicios) --}}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
     {{-- Google Fonts --}}
     <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&family=Raleway:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -86,6 +94,8 @@
                 <h3><i class="fas fa-crown"></i> Admin</h3>
             </div>
 
+            @php($mensajesSinLeer = \App\Models\MensajeContacto::where('leido', false)->count())
+
             <ul class="sidebar-nav">
                 <li class="nav-label">Navegación</li>
 
@@ -124,12 +134,28 @@
                     </a>
                 </li>
 
+                <li>
+                    <a href="{{ route('servicios.index') }}"
+                    class="{{ request()->routeIs('servicios.*') ? 'active' : '' }}">
+                        <i class="fas fa-concierge-bell"></i> Servicios
+                    </a>
+                </li>
+
+                <li>
+                    <a href="{{ route('admin.mensajes.index') }}"
+                    class="{{ request()->routeIs('admin.mensajes.*') ? 'active' : '' }}">
+                        <i class="fas fa-envelope"></i> Mensajes
+                        @if($mensajesSinLeer > 0)
+                            <span class="badge bg-danger">{{ $mensajesSinLeer }}</span>
+                        @endif
+                    </a>
+                </li>
+
                 <li class="nav-label">Sistema</li>
 
                 <li>
-                    <a href="#"
-                    class="{{ request()->routeIs('redes.*') ? 'active' : '' }}">
-                        <i class="fas fa-share-alt"></i> Redes Sociales
+                    <a href="{{ route('usuarios.index') }}" target="_blank" rel="noopener">
+                        <i class="fas fa-globe"></i> Ver sitio
                     </a>
                 </li>
 
@@ -142,10 +168,6 @@
         </aside>
 
         <main class="main-content">
-            {{-- BOTÓN TOGGLE SIDEBAR (solo móvil) --}}
-            <button class="sidebar-toggle" id="sidebarToggle">
-                <i class="fas fa-bars"></i>
-            </button>
             {{-- ========== HEADER ========== --}}
             <header class="dashboard-header">
                 <div class="header-left">
@@ -157,7 +179,7 @@
                 </div>
                 <div class="header-right">
                     <span class="user-info">
-                        <i class="fas fa-user-circle"></i> {{ Auth::user()->name ?? 'Administrador' }}
+                        <i class="fas fa-user-circle"></i> {{ Auth::user()->nombre ?? 'Administrador' }}
                     </span>
                     <a href="{{ route('admin.logout') }}" class="btn-logout">
                         <i class="fas fa-sign-out-alt"></i> Salir
@@ -269,5 +291,8 @@
             this.classList.remove('active');
         });
     </script>
+
+    {{-- Scripts propios de cada vista --}}
+    @stack('scripts')
 </body>
 </html>

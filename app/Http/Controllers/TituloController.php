@@ -2,230 +2,199 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\Titulo;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
+
 class TituloController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Display a listing of the authenticated user's academic titles.
      */
     public function index()
     {
-        try {
-            $titulos = Titulo::all();
+        $titulos = Titulo::where('usuario_id', Auth::id())
+            ->orderByDesc('id')
+            ->get();
 
-            // Verificar si hay resultados
-            if ($titulos->isEmpty()) {
-                return response()->json([
-                    'message' => 'No se encontraron títulos registrados',
-                    'status'  => 404,
-                    'data'    => []
-                ], 404);
-            }
-
-            // Respuesta exitosa
-            return response()->view('titulos.index', compact('titulos'));
-
-        } catch (Exception $e) {
-            // Error general: captura cualquier otra excepción
-            return response()->json([
-                'message' => 'Error interno del servidor',
-                'status'  => 500,
-                'error'   => config('app.debug') ? $e->getMessage() : 'Ocurrió un error inesperado'
-            ], 500);
-        }
-
+        return view('titulos.index', compact('titulos'));
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Show the form for creating a new academic title.
      */
     public function create()
     {
-        return response()->view('titulos.create');
+        return view('titulos.create');
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Store a newly created academic title.
      */
     public function store(Request $request)
     {
-        $validator = validator($request->all(),[
-            'abreviatura' => 'required',
-            'titulo' => 'required',
-        ]);
-
-        if ($validator->fails()){
-            $data = [
-                'mesaje'=> 'error en la validacion de los datos',
-                'error'=> $validator->errors(),
-                'status'=> 400
-            ];
-            return response()->json($data, 400);
-        }
+        $datos = $this->validarTitulo($request);
 
         try {
-            // Si el nuevo título es "actual", actualizar todos los anteriores a "pasado"
-            if ($request->estado === 'actual') {
+            if ($datos['estado'] === 'actual') {
                 Titulo::where('usuario_id', Auth::id())
                     ->where('estado', 'actual')
                     ->update(['estado' => 'pasado']);
             }
 
-            // Crear el nuevo título
-            $titulo = Titulo::create([
-                'abreviatura' => $request->abreviatura,
-                'titulo'      => $request->titulo,
-                'estado'      => $request->estado ?? 'actual',
-                'nivel'       => $request->nivel,
-                'institucion' => $request->institucion,
-                'usuario_id'  => Auth::id(),
-            ]);
+            Titulo::create($datos + ['usuario_id' => Auth::id()]);
 
-            // Redirigir correctamente
-            return redirect()->route('admin.dashboard')
-                            ->with('success', 'Título creado correctamente.');
-
+            return redirect()->route('titulos.index')
+                ->with('success', 'Título creado correctamente.');
         } catch (\Exception $e) {
-            // Manejo de errores
-            return back()->with('error', 'Error al crear el título: ' . $e->getMessage())
-                        ->withInput();
-        }
-    }
+            Log::error('Error al crear título: '.$e->getMessage());
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        $titulo = Titulo::find($id);
-        if (!$titulo) {
-            $data = [
-                'message' => 'Titulo no encontrado',
-                'status' => 404
-            ];
-            return response()->json($data, 404);
-        }
-        return response()->json($titulo, 200);
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        try {
-            $titulo = Titulo::where('usuario_id', Auth::id())->findOrFail($id);
-            return view('titulos.edit', compact('titulo'));
-        } catch (\Exception $e) {
-            return redirect()->route('admin.dashboard')->with('error', 'Título no encontrado o no tienes permiso para editarlo.');
-        }
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        try {
-            $request->validate([
-                'titulo'      => 'required',
-                'estado'      => 'required',
-                'nivel'       => 'required',
-                'institucion' => 'required',
-            ]);
-
-            $titulo = Titulo::where('usuario_id', Auth::id())->findOrFail($id);
-
-            // Si el nuevo estado es "actual", actualizar los demás títulos a "pasado"
-            if ($request->estado == 'actual') {
-                Titulo::where('usuario_id', Auth::id())
-                    ->where('id', '!=', $id)
-                    ->update(['estado' => 'pasado']);
-            }
-
-            $titulo->update([
-                'abreviatura' => $request->abreviatura,
-                'titulo'      => $request->titulo,
-                'estado'      => $request->estado,
-                'nivel'       => $request->nivel,
-                'institucion' => $request->institucion,
-            ]);
-
-            return redirect()->route('admin.dashboard')
-                ->with('success', 'Título actualizado correctamente.');
-
-        } catch (\Exception $e) {
-            Log::error('Error al actualizar título: ' . $e->getMessage());
-            return redirect()->back()
-                ->with('error', 'Error al actualizar el título: ' . $e->getMessage())
+            return back()
+                ->with('error', 'No se pudo crear el título. Inténtalo nuevamente.')
                 ->withInput();
         }
     }
 
     /**
-     * Update partially the specified resource in storage.
-    */
-    public function updatePartial(Request $request, string $id) {
-        $titulo = Titulo::find($id);
-        if (!$titulo) {
-            $data = [
-                'message' => 'Titulo no encontrado',
-                'status' => 404
-            ];
-            return response()->json($data,404);
-        }
-        
-        if ($request->has('abreviatura')){
-            $titulo->abreviatura = $request->abreviatura;
+     * Display the specified academic title.
+     */
+    public function show(string $id)
+    {
+        $titulo = Titulo::where('usuario_id', Auth::id())->find($id);
+
+        if (! $titulo) {
+            return response()->json([
+                'message' => 'Título no encontrado',
+                'status' => 404,
+            ], 404);
         }
 
-        if ($request->has('titulo')){
-            $titulo->titulo = $request->titulo;
-        }
-
-        if ($request->has('estado')){
-            $titulo->estado = $request->estado;
-        }
-
-        if ($request->has('nivel')){
-            $titulo->nivel = $request->nivel;
-        }
-
-        if ($request->has('institucion')){
-            $titulo->institucion = $request->institucion;
-        }
-
-        if ($request->has('usuario_id')){
-            $titulo->usuario_id = $request->usuario_id;
-        }
-
-        $titulo->save();
-
-        $data = [
-            'message'=> 'Titulo actualizado parcialmente',
-            'titulo' => $titulo,
-            'status' =>200
-        ];
-        return response()->json($data, 200);
+        return response()->json($titulo, 200);
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Show the form for editing the specified academic title.
+     */
+    public function edit(string $id)
+    {
+        try {
+            $titulo = Titulo::where('usuario_id', Auth::id())->findOrFail($id);
+
+            return view('titulos.edit', compact('titulo'));
+        } catch (ModelNotFoundException $e) {
+            return redirect()->route('titulos.index')
+                ->with('error', 'Título no encontrado o no tienes permiso para editarlo.');
+        }
+    }
+
+    /**
+     * Update the specified academic title.
+     */
+    public function update(Request $request, string $id)
+    {
+        $datos = $this->validarTitulo($request);
+
+        try {
+            $titulo = Titulo::where('usuario_id', Auth::id())->findOrFail($id);
+
+            if ($datos['estado'] === 'actual') {
+                Titulo::where('usuario_id', Auth::id())
+                    ->where('id', '!=', $titulo->id)
+                    ->where('estado', 'actual')
+                    ->update(['estado' => 'pasado']);
+            }
+
+            $titulo->update($datos);
+
+            return redirect()->route('titulos.index')
+                ->with('success', 'Título actualizado correctamente.');
+        } catch (ModelNotFoundException $e) {
+            return redirect()->route('titulos.index')
+                ->with('error', 'Título no encontrado o no tienes permiso para editarlo.');
+        } catch (\Exception $e) {
+            Log::error('Error al actualizar título: '.$e->getMessage());
+
+            return back()
+                ->with('error', 'No se pudo actualizar el título. Inténtalo nuevamente.')
+                ->withInput();
+        }
+    }
+
+    /**
+     * Update partially the specified academic title (API/JSON).
+     */
+    public function updatePartial(Request $request, string $id)
+    {
+        $titulo = Titulo::where('usuario_id', Auth::id())->find($id);
+
+        if (! $titulo) {
+            return response()->json([
+                'message' => 'Título no encontrado',
+                'status' => 404,
+            ], 404);
+        }
+
+        $request->validate([
+            'abreviatura' => 'sometimes|required|string|max:20',
+            'titulo' => 'sometimes|required|string|max:255',
+            'estado' => 'sometimes|required|in:actual,pasado',
+            'nivel' => 'sometimes|required|string|max:100',
+            'institucion' => 'sometimes|required|string|max:255',
+        ]);
+
+        $titulo->fill($request->only(['abreviatura', 'titulo', 'estado', 'nivel', 'institucion']));
+        $titulo->save();
+
+        return response()->json([
+            'message' => 'Título actualizado parcialmente',
+            'titulo' => $titulo,
+            'status' => 200,
+        ], 200);
+    }
+
+    /**
+     * Remove the specified academic title.
      */
     public function destroy(string $id)
     {
         try {
-            $titulo = Titulo::where('id', $id)->where('usuario_id', Auth::id())->firstOrFail();
+            $titulo = Titulo::where('usuario_id', Auth::id())->findOrFail($id);
 
             $titulo->delete();
 
-            return redirect()->route('admin.dashboard')->with('success', 'Título eliminado correctamente.');
-
+            return redirect()->route('titulos.index')
+                ->with('success', 'Título eliminado correctamente.');
+        } catch (ModelNotFoundException $e) {
+            return redirect()->route('titulos.index')
+                ->with('error', 'Título no encontrado o no tienes permiso para eliminarlo.');
         } catch (\Exception $e) {
-            return redirect()->route('admin.dashboard')->with('error', 'No se pudo eliminar el título.');
+            Log::error('Error al eliminar título: '.$e->getMessage());
+
+            return redirect()->route('titulos.index')
+                ->with('error', 'No se pudo eliminar el título.');
         }
+    }
+
+    /**
+     * Validate the academic title form.
+     */
+    private function validarTitulo(Request $request): array
+    {
+        return $request->validate([
+            'abreviatura' => 'required|string|max:20',
+            'titulo' => 'required|string|max:255',
+            'estado' => 'required|in:actual,pasado',
+            'nivel' => 'required|string|max:100',
+            'institucion' => 'required|string|max:255',
+        ], [
+            'abreviatura.required' => 'La abreviatura del título es obligatoria.',
+            'titulo.required' => 'El nombre del título es obligatorio.',
+            'estado.required' => 'El estado del título es obligatorio.',
+            'estado.in' => 'El estado del título no es válido.',
+            'nivel.required' => 'El nivel académico es obligatorio.',
+            'institucion.required' => 'La institución es obligatoria.',
+        ]);
     }
 }

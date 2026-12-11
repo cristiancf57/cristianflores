@@ -4,6 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login Admin</title>
+
+    {{-- Favicons --}}
+    <link href="{{ asset('favicon.ico') }}" rel="icon" sizes="any">
+    <link href="{{ asset('assets/img/favicon.png') }}" rel="icon" type="image/png">
+    <link href="{{ asset('assets/img/apple-touch-icon.png') }}" rel="apple-touch-icon">
     
     {{-- Bootstrap --}}
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -15,7 +20,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&family=Raleway:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     
     {{-- Tu style.css --}}
-  <link href="/assets/css/style.css" rel="stylesheet">
+  <link href="{{ asset('assets/css/style.css') }}" rel="stylesheet">
 </head>
 <body>
     <div class="login-container">
@@ -100,9 +105,8 @@
                 
                 <div class="login-footer">
                     <p>
-                        ¿Olvidaste tu contraseña? 
-                        {{-- <a href="{{ route('admin.password.request') }}">Recupérala aquí</a> --}}
-                        <a href="#">Recupérala aquí</a>
+                        <i class="fas fa-user-shield" style="color: #21decf;"></i>
+                        Acceso exclusivo del administrador
                     </p>
                     <p style="margin-top: 5px; font-size: 12px;">
                         <i class="fas fa-shield-alt" style="color: #21decf;"></i> 

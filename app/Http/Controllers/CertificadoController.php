@@ -2,240 +2,196 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\Certificado;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 
 class CertificadoController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Display a listing of the authenticated user's certificates.
      */
     public function index()
     {
-        try {
-            $certificados = Certificado::all();
+        $certificados = Certificado::where('usuario_id', Auth::id())
+            ->orderByDesc('id')
+            ->get();
 
-            // Verificar si hay resultados
-            if ($certificados->isEmpty()) {
-                return response()->json([
-                    'message' => 'No se encontraron certificados registrados',
-                    'status'  => 404,
-                    'data'    => []
-                ], 404);
-            }
-
-            // Respuesta exitosa
-            return response()->view('certificados.index', compact('certificados'));
-
-        } catch (Exception $e) {
-            // Error general: captura cualquier otra excepción
-            return response()->json([
-                'message' => 'Error interno del servidor',
-                'status'  => 500,
-                'error'   => config('app.debug') ? $e->getMessage() : 'Ocurrió un error inesperado'
-            ], 500);
-        }
+        return view('certificados.index', compact('certificados'));
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Show the form for creating a new certificate.
      */
     public function create()
     {
-        return response()->view('certificados.create');
+        return view('certificados.create');
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Store a newly created certificate.
      */
     public function store(Request $request)
     {
-        $validator = validator($request->all(),[
-            'titulo' => 'required',
-            'institucion' => 'required',
-        ]);
-
-        if ($validator->fails()){
-            $data = [
-                'message'=> 'error en la validacion de los datos',
-                'error'=> $validator->errors(),
-                'status'=> 400
-            ];
-            return response()->json($data, 400);
-        }
+        $datos = $this->validarCertificado($request);
 
         try {
-            // Si el nuevo certificado es "actual", actualizar todos los anteriores a "pasado"
-            if ($request->estado === 'actual') {
+            if ($datos['estado'] === 'actual') {
                 Certificado::where('usuario_id', Auth::id())
                     ->where('estado', 'actual')
                     ->update(['estado' => 'pasado']);
             }
 
-            // Crear el nuevo certificado
-            $certificado = Certificado::create([
-                'titulo'      => $request->titulo,
-                'institucion' => $request->institucion,
-                'fecha'       => $request->fecha,
-                'estado'      => $request->estado ?? 'actual',
-                'usuario_id'  => Auth::id(),
-            ]);
+            Certificado::create($datos + ['usuario_id' => Auth::id()]);
 
-            // Redirigir correctamente
-            return redirect()->route('admin.dashboard')
-                            ->with('success', 'Certificado creado correctamente.');
-
+            return redirect()->route('certificados.index')
+                ->with('success', 'Certificado creado correctamente.');
         } catch (\Exception $e) {
-            // Manejo de errores
-            return back()->with('error', 'Error al crear el certificado: ' . $e->getMessage())
-                        ->withInput();
+            Log::error('Error al crear certificado: '.$e->getMessage());
+
+            return back()
+                ->with('error', 'No se pudo crear el certificado. Inténtalo nuevamente.')
+                ->withInput();
         }
     }
 
     /**
-     * Display the specified resource.
+     * Display the specified certificate.
      */
     public function show(string $id)
     {
-        $certificado = Certificado::find($id);
-        if (!$certificado) {
-            $data = [
-                'message'=> 'Certificado no encontrado',
-                'status'=> 404
-            ];
-            return response()->json($data, 404);
+        $certificado = Certificado::where('usuario_id', Auth::id())->find($id);
+
+        if (! $certificado) {
+            return response()->json([
+                'message' => 'Certificado no encontrado',
+                'status' => 404,
+            ], 404);
         }
+
         return response()->json($certificado, 200);
     }
 
     /**
-     * Show the form for editing the specified resource.
+     * Show the form for editing the specified certificate.
      */
     public function edit(string $id)
     {
         try {
             $certificado = Certificado::where('usuario_id', Auth::id())->findOrFail($id);
+
             return view('certificados.edit', compact('certificado'));
-        } catch (\Exception $e) {
-            return redirect()->route('admin.dashboard')->with('error', 'Certificado no encontrado o no tienes permiso para editarlo.');
+        } catch (ModelNotFoundException $e) {
+            return redirect()->route('certificados.index')
+                ->with('error', 'Certificado no encontrado o no tienes permiso para editarlo.');
         }
     }
 
     /**
-     * Update the specified resource in storage.
+     * Update the specified certificate.
      */
     public function update(Request $request, string $id)
     {
-        try {
-            $request->validate([
-                'titulo'      => 'required',
-                'estado'      => 'required',
-                'institucion' => 'required',
-            ]);
+        $datos = $this->validarCertificado($request);
 
+        try {
             $certificado = Certificado::where('usuario_id', Auth::id())->findOrFail($id);
 
-            if ($request->estado == 'actual') {
+            if ($datos['estado'] === 'actual') {
                 Certificado::where('usuario_id', Auth::id())
-                    ->where('id', '!=', $id)
+                    ->where('id', '!=', $certificado->id)
+                    ->where('estado', 'actual')
                     ->update(['estado' => 'pasado']);
             }
 
-            $certificado->update([
-                'titulo'      => $request->titulo,
-                'institucion' => $request->institucion,
-                'fecha'       => $request->fecha,
-                'estado'      => $request->estado,
-            ]);
+            $certificado->update($datos);
 
-            return redirect()->route('admin.dashboard')
-                ->with('success', 'Título actualizado correctamente.');
-
+            return redirect()->route('certificados.index')
+                ->with('success', 'Certificado actualizado correctamente.');
+        } catch (ModelNotFoundException $e) {
+            return redirect()->route('certificados.index')
+                ->with('error', 'Certificado no encontrado o no tienes permiso para editarlo.');
         } catch (\Exception $e) {
-            //throw $th;
-        }
-        $certificado = Certificado::find($id);
-        if (!$certificado) {
-            $data = [
-                'message'=> 'Certificado no encontrado',
-                'status'=> 404
-            ];
-            return response()->json($data, 404);
-        }
-        $certificado->titulo = $request->titulo;
-        $certificado->institucion = $request->institucion;
-        $certificado->fecha = $request->fecha;
-        $certificado->estado = $request->estado ?? 'actual';
-        $certificado->usuario_id = $request->usuario_id;
-        $certificado->save();
+            Log::error('Error al actualizar certificado: '.$e->getMessage());
 
-        $data = [
-            'message'=> 'Certificado actualizado',
-            'certificado' => $certificado,
-            'status' =>200
-        ];
-        return response()->json($data, 200);
+            return back()
+                ->with('error', 'No se pudo actualizar el certificado. Inténtalo nuevamente.')
+                ->withInput();
+        }
     }
 
     /**
-     * Update partially the specified resource in storage.
-    */
-    public function updatePartial(Request $request, string $id) {
-        $certificado = Certificado::find($id);
-        if (!$certificado) {
-            $data = [
-                'message'=> 'Certificado no encontrado',
-                'status'=> 404
-            ];
-            return response()->json($data, 404);
-        }
-        
-        if ($request->has('titulo')){
-            $certificado->titulo = $request->titulo;
+     * Update partially the specified certificate (API/JSON).
+     */
+    public function updatePartial(Request $request, string $id)
+    {
+        $certificado = Certificado::where('usuario_id', Auth::id())->find($id);
+
+        if (! $certificado) {
+            return response()->json([
+                'message' => 'Certificado no encontrado',
+                'status' => 404,
+            ], 404);
         }
 
-        if ($request->has('institucion')){
-            $certificado->institucion = $request->institucion;
-        }
+        $request->validate([
+            'titulo' => 'sometimes|required|string|max:255',
+            'institucion' => 'sometimes|required|string|max:255',
+            'fecha' => 'sometimes|nullable|date',
+            'estado' => 'sometimes|required|in:actual,pasado',
+        ]);
 
-        if ($request->has('fecha')){
-            $certificado->fecha = $request->fecha;
-        }
-
-        if ($request->has('estado')){
-            $certificado->estado = $request->estado;
-        }
-
-        if ($request->has('usuario_id')){
-            $certificado->usuario_id = $request->usuario_id;
-        }
-
+        $certificado->fill($request->only(['titulo', 'institucion', 'fecha', 'estado']));
         $certificado->save();
 
-        $data = [
-            'message'=> 'Certificado actualizado parcialmente',
+        return response()->json([
+            'message' => 'Certificado actualizado parcialmente',
             'certificado' => $certificado,
-            'status' =>200
-        ];
-        return response()->json($data, 200);
+            'status' => 200,
+        ], 200);
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Remove the specified certificate.
      */
     public function destroy(string $id)
     {
         try {
-            $certificado = Certificado::where('id', $id)->where('usuario_id', Auth::id())->firstOrFail();
+            $certificado = Certificado::where('usuario_id', Auth::id())->findOrFail($id);
 
             $certificado->delete();
 
-            return redirect()->route('admin.dashboard')->with('success', 'Certificado eliminado correctamente.');
-
+            return redirect()->route('certificados.index')
+                ->with('success', 'Certificado eliminado correctamente.');
+        } catch (ModelNotFoundException $e) {
+            return redirect()->route('certificados.index')
+                ->with('error', 'Certificado no encontrado o no tienes permiso para eliminarlo.');
         } catch (\Exception $e) {
-            return redirect()->route('admin.dashboard')->with('error', 'No se pudo eliminar el Certificado.');
+            Log::error('Error al eliminar certificado: '.$e->getMessage());
+
+            return redirect()->route('certificados.index')
+                ->with('error', 'No se pudo eliminar el certificado.');
         }
+    }
+
+    /**
+     * Validate the certificate form.
+     */
+    private function validarCertificado(Request $request): array
+    {
+        return $request->validate([
+            'titulo' => 'required|string|max:255',
+            'institucion' => 'required|string|max:255',
+            'fecha' => 'nullable|date',
+            'estado' => 'required|in:actual,pasado',
+        ], [
+            'titulo.required' => 'El título del certificado es obligatorio.',
+            'institucion.required' => 'La institución es obligatoria.',
+            'fecha.date' => 'La fecha del certificado no es válida.',
+            'estado.required' => 'El estado del certificado es obligatorio.',
+            'estado.in' => 'El estado del certificado no es válido.',
+        ]);
     }
 }

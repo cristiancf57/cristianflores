@@ -165,7 +165,7 @@
                                 </label>
                                 @if($proyecto->imagen)
                                     <div class="mb-2">
-                                        <img src="{{ asset('assets/img/portafolio/' . ($proyecto->imagen ?? 'default.jpg')) }}" 
+                                        <img src="{{ $proyecto->imagen_url }}"
                                         alt="{{ $proyecto->titulo }}"
                                         style="width: 200px; height: 100px; object-fit: cover; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1);">
                                         <p class="text-muted" style="font-size: 12px;">Imagen actual</p>

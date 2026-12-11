@@ -2,9 +2,8 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
-use Illuminate\Database\Seeder;
 use App\Models\Rol;
+use Illuminate\Database\Seeder;
 
 class RolesSeeder extends Seeder
 {
@@ -18,8 +17,12 @@ class RolesSeeder extends Seeder
             ['abreviatura' => 'admin', 'cargo' => 'Administrador', 'estado' => 'activo'],
             ['abreviatura' => 'editor', 'cargo' => 'Editor', 'estado' => 'activo'],
         ];
-        foreach ($roles as $role) {
-            Rol::create($role);
+
+        foreach ($roles as $rol) {
+            Rol::updateOrCreate(
+                ['abreviatura' => $rol['abreviatura']],
+                $rol
+            );
         }
     }
 }
