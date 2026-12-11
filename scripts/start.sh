@@ -26,6 +26,13 @@ until php artisan migrate --force; do
     sleep 3
 done
 
+# Recrear todas las tablas (BORRA TODOS LOS DATOS) solo si se solicita.
+# Úsalo una vez y vuelve a poner MIGRATE_FRESH=false.
+if [ "${MIGRATE_FRESH:-false}" = "true" ]; then
+    echo "Ejecutando migrate:fresh (se borran todos los datos)..."
+    php artisan migrate:fresh --force
+fi
+
 # Sembrar datos base (roles, administrador y servicios) solo si se solicita.
 if [ "${RUN_SEEDERS:-false}" = "true" ]; then
     echo "Ejecutando seeders..."
