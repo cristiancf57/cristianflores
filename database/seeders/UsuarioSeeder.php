@@ -44,15 +44,15 @@ class UsuarioSeeder extends Seeder
         }
 
         Usuario::create([
-            'nombre' => config('admin.nombre'),
-            'apellido' => config('admin.apellido'),
+            'nombre' => config('Cristian'),
+            'apellido' => config('Flores Castillo'),
             'email' => $email,
-            'username' => config('admin.username') ?: Str::before($email, '@'),
+            'username' => config('cristian') ?: Str::before($email, '@'),
             'password' => Hash::make($password),
-            'fecha_nacimiento' => config('admin.fecha_nacimiento'),
-            'telefono' => config('admin.telefono'),
-            'telefono2' => config('admin.telefono2'),
-            'direccion' => config('admin.direccion'),
+            'fecha_nacimiento' => config('14/07/1995'),
+            'telefono' => config('65633276'),
+            'telefono2' => config('67120162'),
+            'direccion' => config('El Alto, La Paz, Bolivia'),
             'perfil' => 'foto_cris.jpg',
             'portada' => 'bgg1.jpg',
             'presentacion' => 'Técnico superior en ingeniería de sistemas con conocimientos en desarrollo web, análisis y diseño de software, gestión de bases de datos y configuración de redes.',
