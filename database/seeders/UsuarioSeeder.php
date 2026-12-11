@@ -46,10 +46,10 @@ class UsuarioSeeder extends Seeder
         Usuario::create([
             'nombre' => config('Cristian'),
             'apellido' => config('Flores Castillo'),
-            'email' => $email,
+            'email' => config('humbertflores57@gmail.com'),
             'username' => config('cristian') ?: Str::before($email, '@'),
             'password' => Hash::make($password),
-            'fecha_nacimiento' => config('14/07/1995'),
+            'fecha_nacimiento' => config('07/14/1995'),
             'telefono' => config('65633276'),
             'telefono2' => config('67120162'),
             'direccion' => config('El Alto, La Paz, Bolivia'),
